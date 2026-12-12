@@ -128,17 +128,31 @@ WiFi 账号密码放在**单独的 `config.h`** 里，这个文件不进仓库�
 Arduino IDE → 工具 → Partition Scheme → 选 **Minimal SPIFFS (1.9MB APP with OTA / 128KB SPIFFS)**，然后正常上传一次。
 分区表没换就升级的话，设备会把新固件写坏、起来就崩。换完之后就不用再插线了。
 
-**第二步：把固件传到 GitHub Releases**
+**第二步：发版（一条命令）**
 
-1. 编译出来的固件在 `D:\arduino_documents\.build\iot1\iot1.ino.bin`（约 1.3 MB）
-2. GitHub 仓库 → Releases → Draft a new release → 填 tag（比如 `v0.2.0`）→ 把这个 `.bin` 拖进去当附件 → Publish
-3. 在 release 里对着附件右键 → **复制链接地址**，得到 `https://github.com/用户名/仓库/releases/download/v0.2.0/iot1.ino.bin`
-   - 一定要这个直链，**不能**是 `github.com/.../releases` 那个网页地址
-4. 私有仓库的附件要登录才能下，设备下不了，所以得是公开仓库（或者换成任意能公开访问的 URL）
+在 `D:\arduino_documents` 下双击或在终端里跑：
+
+```bat
+publish.cmd 0.3.1
+```
+
+它做四件事：用 `config.example.h`（空 WiFi 密码）编译 → 把固件复制到 `iot1\firmware\iot1.ino.bin` → 提交 → 推送到 GitHub。
+
+> 为什么要“干净版”：仓库是公开的，固件里不能有你的 WiFi 密码。板子上真正在用的密码存在 NVS 里，
+> 升级不会覆盖它，所以**开着 WiFi 也能正常 OTA**。
+
+固件地址固定是这一条，不需要每次去复制：
+
+```text
+https://raw.githubusercontent.com/Er1SSSSS/esp32-iot/main/firmware/iot1.ino.bin
+```
+
+> 私有仓库的 raw 链接要登录才能下，设备下不了 → 仓库必须是 Public。
+> 也可以用 Releases 附件链接，同样得是公开可访问的直链。
 
 **第三步：手机上点升级**
 
-打开 `phone.html` → “远程升级” → 粘链接（MD5 可以不填）→ 升级。
+打开 `phone.html` → “远程升级” → 链接已经预填好了（换过仓库名才需要改）→ 点“开始升级”。
 屏幕会显示进度条，跑完自动重启，网页上的“固件”会变成新版本号。
 
 升级期间板子会离线半分钟，`notify` 会报进度和失败原因。
